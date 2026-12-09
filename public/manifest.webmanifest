@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Raocah: اوستایی برای فارسی‌زبانان",
+  "short_name": "Raocah",
+  "description": "آموزش زبان اوستایی از الفبا تا متن‌خوانی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f2ea",
+  "theme_color": "#f5f2ea",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [{ "name": "مرور", "url": "./#/play/review", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }]
+}
