@@ -6,7 +6,8 @@ import type { Answered, PracticeSession, SessionSummary } from "../engine/Practi
 import type { CommitResult } from "../services/AppStore.ts";
 import { AvestanScript } from "../core/Script.ts";
 import { BadgeBook } from "../engine/Badges.ts";
-import { Icon, Ring, Text, router, store } from "./kit.tsx";
+import { Fa } from "../core/Fa.ts";
+import { Icon, Mix, Ring, Text, router, store } from "./kit.tsx";
 
 interface ViewProps<E extends Exercise> { ex: E; locked: boolean; picked?: unknown; onAnswer(a: unknown): void }
 
@@ -19,7 +20,7 @@ class IntroView extends Component<{ ex: IntroExercise; onNext(): void }> {
         <div className="card intro">
           <Text face="script" text={ex.av} fromTr big />
           <Text face="tr" text={ex.av} big />
-          <p className="meaning">{ex.fa}</p>
+          <p className="meaning"><Mix text={ex.fa} /></p>
           {ex.hint && <p className="hint">{ex.hint}</p>}
         </div>
         <button className="btn primary" onClick={onNext}>فهمیدم</button>
@@ -33,7 +34,7 @@ class ChoiceView extends Component<ViewProps<ChoiceExercise>> {
     const { ex, locked, picked, onAnswer } = this.props;
     return (
       <div className="stack">
-        <p className="instruction">{ex.instruction}</p>
+        <p className="instruction"><Mix text={ex.instruction} /></p>
         <div className="card prompt"><Text face={ex.promptFace} text={ex.prompt} big />{ex.show && <Text face="tr" text={ex.show} />}</div>
         <div className={"opts " + (ex.optionFace === "fa" ? "list" : "grid")}>
           {ex.options.map((o) => {
@@ -100,8 +101,8 @@ class TypeView extends Component<ViewProps<TypingExercise>, { v: string }> {
     const { ex, locked, onAnswer } = this.props;
     return (
       <div className="stack">
-        <p className="instruction">{ex.instruction}</p>
-        <div className="card prompt"><Text face="script" text={ex.prompt} big /><p className="hint">{ex.fa}</p></div>
+        <p className="instruction"><Mix text={ex.instruction} /></p>
+        <div className="card prompt"><Text face="script" text={ex.prompt} big /><p className="hint"><Mix text={ex.fa} /></p></div>
         <input className="field" dir="ltr" value={this.state.v} readOnly={locked} placeholder={ex.firstLetter ? ex.answer.slice(0, 1) + "…" : "…"} autoCapitalize="off" autoCorrect="off" spellCheck={false} lang="en" enterKeyHint="done"
           onChange={(e) => this.setState({ v: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter" && this.state.v.trim()) onAnswer(this.state.v); }} />
         <div className="keys" dir="ltr">{KEYS.map((k) => <button key={k} type="button" className="key" disabled={locked} onClick={() => this.add(k.normalize("NFC"))}>{k.normalize("NFC")}</button>)}<button type="button" className="key wide" disabled={locked} onClick={() => this.setState({ v: this.state.v.slice(0, -1) })}>⌫</button></div>
@@ -124,7 +125,7 @@ class BuildView extends Component<ViewProps<BuildExercise>, { picked: string[] }
     return (
       <div className="stack">
         <p className="instruction">جمله را بسازید</p>
-        <div className="card prompt"><p className="meaning">{ex.prompt}</p></div>
+        <div className="card prompt"><p className="meaning"><Mix text={ex.prompt} /></p></div>
         <div className="row-tiles answer" dir="rtl">{this.state.picked.length === 0 ? <span className="hint">واژه‌ها را به ترتیب بزنید</span> : this.state.picked.map((id) => tile(id, true))}</div>
         <div className="row-tiles bank" dir="rtl">{left.map((t) => tile(t.id, false))}</div>
         <button className="btn primary" disabled={locked || this.state.picked.length === 0} onClick={() => onAnswer(this.state.picked.map((id) => tiles.get(id)!.text))}>بررسی</button>
@@ -141,7 +142,7 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
   componentDidMount(): void {
     const [mode, id] = this.props.spec;
     const spec = mode === "lesson" && id ? { mode: "lesson" as const, lessonId: id } : mode === "gate" && id ? { mode: "gate" as const, level: id as LevelId } : { mode: "review" as const };
-    if (!store.canStart(spec)) { router.go("/"); return; }
+    if (!store.canStart(spec)) { router.go("/", true); return; }
     this.setState({ session: store.createSession(spec) });
   }
   private answer = (a: unknown): void => {
@@ -184,7 +185,7 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
     return (
       <div className={"sheet " + v} role="status">
         <div className="sheet-in">
-          <div className="sheet-head"><Icon name={v === "wrong" ? "close" : "check"} /><b>{v === "correct" ? "درست!" : v === "near" ? "تقریباً درست" : "درست نبود"}</b>{a.xp > 0 && <span className="chip num">+{a.xp}</span>}{a.combo >= 3 && <span className="chip">{a.combo} پیاپی</span>}</div>
+          <div className="sheet-head"><Icon name={v === "wrong" ? "close" : "check"} /><b>{v === "correct" ? "درست!" : v === "near" ? "تقریباً درست" : "درست نبود"}</b>{a.xp > 0 && <span className="chip num" dir="ltr">+{Fa.n(a.xp)}</span>}{a.combo >= 3 && <span className="chip">{Fa.n(a.combo)} پیاپی</span>}</div>
           {v !== "correct" && <div className="sheet-body"><span className="hint">پاسخ درست</span>{shown}</div>}
           {a.outcome.notes.map((n, i) => <p key={i} className="hint">{n}</p>)}
           <button className="btn primary" autoFocus onClick={this.next}>ادامه</button>
@@ -197,20 +198,20 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
     const msg = !r.passed ? (sum.mode === "gate" ? "برای گذر از آزمون ۸۰٪ لازم است. دوباره تلاش کنید." : "برای باز شدن درس بعد دست‌کم یک ستاره لازم است.") : sum.mode === "gate" ? "آزمون را گذراندید و سطح بعد باز شد." : "کارتان عالی بود.";
     return (
       <div className="screen center">
-        <h1 className="display">{r.passed ? "پایان درس" : "یک بار دیگر"}</h1>
+        <h1 className="title">{r.passed ? "پایان درس" : "یک بار دیگر"}</h1>
         <div className="stars">{[1, 2, 3].map((i) => <span key={i} className={i <= sum.stars ? "on" : ""}><Icon name="star" size={42} fill={i <= sum.stars} /></span>)}</div>
         <p className="meaning">{msg}</p>
         <div className="stats3">
-          <div><b className="num">{Math.round(sum.accuracy * 100)}٪</b><span>دقت</span></div>
-          <div><b className="num">+{r.xp}</b><span>امتیاز{r.repeatFactor < 1 ? " (تکراری)" : ""}</span></div>
-          <div><b className="num">{sum.bestCombo}</b><span>بهترین پیاپی</span></div>
+          <div><b className="num">{Fa.pct(sum.accuracy)}</b><span>دقت</span></div>
+          <div><b className="num" dir="ltr">+{Fa.n(r.xp)}</b><span>امتیاز{r.repeatFactor < 1 ? " (تکراری)" : ""}</span></div>
+          <div><b className="num">{Fa.n(sum.bestCombo)}</b><span>بهترین پیاپی</span></div>
         </div>
-        {r.leveledUp && <p className="notice">به پایهٔ {r.levelAfter.level} رسیدید: {r.levelAfter.title}</p>}
+        {r.leveledUp && <p className="notice">به پایهٔ {Fa.n(r.levelAfter.level)} رسیدید: {r.levelAfter.title}</p>}
         {r.goalReached && <p className="notice">به هدف امروز رسیدید.</p>}
         {r.earnedFreeze && <p className="notice">یک روز آسوده برای زنجیره‌تان گرفتید.</p>}
         {r.unlocked && <p className="notice">سطح {LEVEL_INFO[r.unlocked].title} باز شد.</p>}
         {r.newBadges.map((id) => <p key={id} className="notice">نشان تازه: {BadgeBook.byId(id)?.title}</p>)}
-        <button className="btn primary" onClick={() => router.go("/")}>بازگشت به مسیر</button>
+        <button className="btn primary" onClick={() => router.go("/", true)}>بازگشت به مسیر</button>
       </div>
     );
   }
@@ -221,11 +222,11 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
     return (
       <div className="screen play">
         <div className="play-top">
-          <button className="icon-btn" aria-label="خروج" onClick={() => router.go("/")}><Icon name="close" /></button>
+          <button className="icon-btn" aria-label="خروج" onClick={() => router.back("/")}><Icon name="close" /></button>
           <div className="bar"><i style={{ width: `${Math.round(s.progress * 100)}%` }} /></div>
-          <Ring size={34} stroke={3} progress={s.xpNow / 40}><span className="num tiny">{s.xpNow}</span></Ring>
+          <Ring size={34} stroke={3} progress={s.xpNow / 40}><span className="num tiny">{Fa.n(s.xpNow)}</span></Ring>
         </div>
-        <h2 className="play-title">{s.title}</h2>
+        <h2 className="play-title"><Mix text={s.title} /></h2>
         {this.exercise(s.current)}
         {this.feedback()}
       </div>
