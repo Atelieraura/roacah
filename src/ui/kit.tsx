@@ -36,7 +36,7 @@ export class Mix extends PureComponent<{ text: string }> {
   }
 }
 
-export type IconName = "path" | "practice" | "atlas" | "you" | "flame" | "check" | "close" | "back" | "lock" | "star" | "share";
+export type IconName = "path" | "practice" | "atlas" | "you" | "flame" | "check" | "close" | "back" | "lock" | "star" | "share" | "sound";
 /** One 24 grid, 1.75 stroke, every glyph centred on (12,12). In a right to left app "back" points right. */
 const ICONS: Record<IconName, ReactNode> = {
   path: <><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></>,
@@ -49,6 +49,7 @@ const ICONS: Record<IconName, ReactNode> = {
   back: <path d="m9 18 6-6-6-6" />,
   lock: <><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
   star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+  sound: <><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></>,
   share: <><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></>,
 };
 export class Icon extends PureComponent<{ name: IconName; size?: number; fill?: boolean }> {
@@ -132,12 +133,24 @@ export class Hud extends View {
     const s = this.s, p = Math.min(1, s.todayXp / s.save.goal);
     return (
       <header className="hud">
-        <div className="row"><Logo size={36} /><div><div className="wordmark">Raocah</div><div className="sub">اوستایی برای فارسی‌زبانان</div></div></div>
-        <div className="row hud-stats">
+        <div className="brand"><Logo size={40} /><div className="brand-text"><span className="wordmark">Raocah</span><span className="sub">اوستایی برای فارسی‌زبانان</span></div></div>
+        <div className="hud-stats">
           <span className={"hud-stat" + (s.streakDoneToday ? " lit" : "")} aria-label="روزهای پیاپی"><Icon name="flame" size={20} /><b className="num">{Fa.n(s.streak)}</b></span>
           <Ring size={44} stroke={3} progress={p}><span className="num hud-lvl">{Fa.n(s.level.level)}</span></Ring>
         </div>
       </header>
+    );
+  }
+}
+
+/** Speaker button. Letters are played alone with a vowel where needed; words and phrases are played as written. */
+export class Speak extends PureComponent<{ text: string; letter?: boolean; small?: boolean }> {
+  render(): ReactNode {
+    const { text, letter, small } = this.props;
+    return (
+      <button type="button" className={"speak" + (small ? " sm" : "")} aria-label="شنیدن تلفظ" onClick={(e) => { e.stopPropagation(); if (letter) store.voice.letter(text); else store.voice.say(text); }}>
+        <Icon name="sound" size={small ? 18 : 22} />
+      </button>
     );
   }
 }

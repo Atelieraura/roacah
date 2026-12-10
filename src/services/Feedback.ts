@@ -1,3 +1,5 @@
+import { iosFallbackTick, isIOS } from "./IosHaptics.ts";
+
 type Tone = { f: number; t: number; d: number; g?: number };
 
 /** Tiny synthesized sound set (no audio files) and light haptics. Quiet by design. */
@@ -35,9 +37,16 @@ export class Feedback {
   }
   private buzz(p: number | number[]): void {
     if (!this.hapticsOn) return;
-    try { if ("vibrate" in navigator) navigator.vibrate(p); } catch { /* unsupported */ }
+    try {
+      if ("vibrate" in navigator) navigator.vibrate(p);
+      else if (isIOS) {
+        // Safari has no Vibration API. The only Taptic hook is a native switch input (see IosHaptics.ts).
+        iosFallbackTick();
+        if (Array.isArray(p) && p.length > 2) window.setTimeout(iosFallbackTick, 90);
+      }
+    } catch { /* unsupported */ }
   }
-  tap(): void { this.play([{ f: 440, t: 0, d: 0.06, g: 0.025 }]); }
+  tap(): void { this.play([{ f: 440, t: 0, d: 0.06, g: 0.025 }]); this.buzz(8); }
   correct(): void { this.play([{ f: 523.25, t: 0, d: 0.16 }, { f: 659.25, t: 0.08, d: 0.22 }]); this.buzz(12); }
   near(): void { this.play([{ f: 440, t: 0, d: 0.2 }]); this.buzz(18); }
   wrong(): void { this.play([{ f: 196, t: 0, d: 0.22, g: 0.06 }]); this.buzz([22, 40, 22]); }
