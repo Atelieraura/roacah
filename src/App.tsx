@@ -4,6 +4,15 @@ import { Atlas, NoteReader, Path, Practice, Welcome, You } from "./ui/Screens.ts
 import { Backdrop, TabBar, View, router } from "./ui/kit.tsx";
 
 export class App extends View {
+  private shown = router.path;
+
+  componentDidUpdate(): void {
+    if (router.path === this.shown) return;
+    this.shown = router.path;
+    const y = router.consumeScroll();
+    window.requestAnimationFrame(() => window.scrollTo(0, y));
+  }
+
   private route(): ReactNode {
     const [a, b, c] = router.parts;
     switch (a) {
