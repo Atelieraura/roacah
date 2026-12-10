@@ -7,7 +7,7 @@ import type { CommitResult } from "../services/AppStore.ts";
 import { AvestanScript } from "../core/Script.ts";
 import { BadgeBook } from "../engine/Badges.ts";
 import { Fa } from "../core/Fa.ts";
-import { Icon, Mix, Ring, Text, router, store } from "./kit.tsx";
+import { Icon, Mix, Ring, Speak, Text, router, store } from "./kit.tsx";
 
 interface ViewProps<E extends Exercise> { ex: E; locked: boolean; picked?: unknown; onAnswer(a: unknown): void }
 
@@ -20,6 +20,7 @@ class IntroView extends Component<{ ex: IntroExercise; onNext(): void }> {
         <div className="card intro">
           <Text face="script" text={ex.av} fromTr big />
           <Text face="tr" text={ex.av} big />
+          <Speak text={ex.av} letter={ex.letter} />
           <p className="meaning"><Mix text={ex.fa} /></p>
           {ex.hint && <p className="hint">{ex.hint}</p>}
         </div>
@@ -30,12 +31,13 @@ class IntroView extends Component<{ ex: IntroExercise; onNext(): void }> {
 }
 
 class ChoiceView extends Component<ViewProps<ChoiceExercise>> {
+  private word() { return store.lib.word(this.props.ex.refs[0]!.id); }
   render(): ReactNode {
     const { ex, locked, picked, onAnswer } = this.props;
     return (
       <div className="stack">
         <p className="instruction"><Mix text={ex.instruction} /></p>
-        <div className="card prompt"><Text face={ex.promptFace} text={ex.prompt} big />{ex.show && <Text face="tr" text={ex.show} />}</div>
+        <div className="card prompt"><Text face={ex.promptFace} text={ex.prompt} big />{ex.show && <Text face="tr" text={ex.show} />}{ex.promptFace !== "fa" && this.word() && <Speak text={this.word()!.av} letter={this.word()!.letter} />}</div>
         <div className={"opts " + (ex.optionFace === "fa" ? "list" : "grid")}>
           {ex.options.map((o) => {
             const st = locked ? (o.id === ex.answerId ? " right" : o.id === picked ? " miss" : " dim") : "";
@@ -176,6 +178,15 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
     if (ex instanceof BuildExercise) return <BuildView key={key} ex={ex} locked={locked} onAnswer={this.answer} />;
     return null;
   }
+  /** What to read aloud after an answer: the word, sentence or inflected form just practised. */
+  private speakText(ex: Exercise): string | null {
+    const r = ex.refs[0];
+    if (!r) return null;
+    if (ex instanceof ClozeExercise) return ex.form;
+    if (r.kind === "word") return store.lib.word(r.id)?.av ?? null;
+    if (r.kind === "sentence") return store.lib.sentence(r.id)?.av ?? null;
+    return null;
+  }
   private feedback(): ReactNode {
     const a = this.state.answered;
     if (!a) return null;
@@ -185,7 +196,7 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
     return (
       <div className={"sheet " + v} role="status">
         <div className="sheet-in">
-          <div className="sheet-head"><Icon name={v === "wrong" ? "close" : "check"} /><b>{v === "correct" ? "درست!" : v === "near" ? "تقریباً درست" : "درست نبود"}</b>{a.xp > 0 && <span className="chip num" dir="ltr">+{Fa.n(a.xp)}</span>}{a.combo >= 3 && <span className="chip">{Fa.n(a.combo)} پیاپی</span>}</div>
+          <div className="sheet-head"><Icon name={v === "wrong" ? "close" : "check"} /><b>{v === "correct" ? "درست!" : v === "near" ? "تقریباً درست" : "درست نبود"}</b>{this.speakText(ex) && <Speak small text={this.speakText(ex)!} />}{a.xp > 0 && <span className="chip num" dir="ltr">+{Fa.n(a.xp)}</span>}{a.combo >= 3 && <span className="chip">{Fa.n(a.combo)} پیاپی</span>}</div>
           {v !== "correct" && <div className="sheet-body"><span className="hint">پاسخ درست</span>{shown}</div>}
           {a.outcome.notes.map((n, i) => <p key={i} className="hint">{n}</p>)}
           <button className="btn primary" autoFocus onClick={this.next}>ادامه</button>

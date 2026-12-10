@@ -5,7 +5,8 @@ import { Fa } from "../core/Fa.ts";
 import { LEVELS, type LevelId, type Note } from "../core/types.ts";
 import { BadgeBook } from "../engine/Badges.ts";
 import { DAILY_GOALS } from "../engine/Rewards.ts";
-import { Hud, Icon, Logo, Mix, Ring, Text, View, install, router, store } from "./kit.tsx";
+import { AvestanScript } from "../core/Script.ts";
+import { Hud, Icon, Logo, Mix, Ring, Speak, Text, View, install, router, store } from "./kit.tsx";
 
 function NoteBlock({ note }: { note: Note }): ReactNode {
   return (
@@ -141,7 +142,7 @@ export class Atlas extends View<object, { pick: number }> {
     const p = this.state.pick, l = ALPHABET[p];
     return (
       <>
-        {l && <div className="card intro"><Text face="script" text={l.glyph} big /><Text face="tr" text={l.t} big /><p className="meaning"><Mix text={l.fa} /></p><bdi dir="ltr" className="lat code hint">{"U+" + (0x10b00 + p).toString(16).toUpperCase()}</bdi></div>}
+        {l && <div className="card intro"><Text face="script" text={l.glyph} big /><Text face="tr" text={l.t} big /><Speak text={l.t} letter /><p className="meaning"><Mix text={l.fa} /></p><bdi dir="ltr" className="lat code hint">{"U+" + (0x10b00 + p).toString(16).toUpperCase()}</bdi></div>}
         <div className="letters">{ALPHABET.map((x, i) => <button key={i} className={"letter" + (i === p ? " on" : "") + (x.rare ? " rare" : "")} onClick={() => this.setState({ pick: i })} aria-label={x.t}><span className="av" dir="rtl">{x.glyph}</span><span className="tr small" dir="ltr">{x.t}</span></button>)}</div>
         <p className="hint">نویسه‌های کم‌رنگ‌تر نادرند و بیشتر در دست‌نویس‌ها دیده می‌شوند. خط اوستایی از راست به چپ خوانده می‌شود.</p>
       </>
@@ -151,7 +152,7 @@ export class Atlas extends View<object, { pick: number }> {
     const seen = this.s.seenWords.filter((w) => !w.letter);
     if (!seen.length) return <p className="hint">هنوز واژه‌ای نیاموخته‌اید. نخستین درس را بخوانید.</p>;
     return (
-      <ul className="wordlist">{seen.map((w) => <li key={w.id}><span className={"mdot " + this.s.mastery(w.id)} /><Text face="script" text={w.av} fromTr /><Text face="tr" text={w.av} /><span className="fa grow"><Mix text={w.fa} /></span></li>)}</ul>
+      <ul className="wordlist">{seen.map((w) => <li key={w.id}><span className={"mdot " + this.s.mastery(w.id)} /><Text face="script" text={w.av} fromTr /><Text face="tr" text={w.av} /><span className="fa grow"><Mix text={w.fa} /></span><Speak small text={w.av} /></li>)}</ul>
     );
   }
   private notes(): ReactNode {
@@ -211,7 +212,11 @@ export class You extends View<object, { code: string; msg: string }> {
           {this.state.msg && <p className="hint">{this.state.msg}</p>}
           <button className="btn ghost danger" onClick={() => { if (window.confirm("همهٔ پیشرفت پاک شود؟")) { s.reset(); router.go("/", true); } }}>پاک‌کردن پیشرفت</button>
         </section>
-        <p className="hint center"><Mix text="Raocah · واژهٔ اوستایی raocah- یعنی روشنایی، همریشهٔ «روز» و «روشن»." /></p>
+        <footer className="about">
+          <Logo size={30} />
+          <div className="about-word"><span className="av big" dir="rtl">{AvestanScript.toScript("raocah-")}</span><span className="tr big" dir="ltr">raocah-</span></div>
+          <p className="hint">واژهٔ اوستایی به معنی «روشنایی»؛ همریشهٔ «روز» و «روشن» در فارسی.</p>
+        </footer>
       </div>
     );
   }
