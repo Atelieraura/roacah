@@ -29,6 +29,7 @@ npm run icons      # regenerate favicon + PNG icons from scripts/logo-path.json 
 - `src/core`: `AvestanScript` (transliteration to script, folding), seeded `Rng`.
 - `src/engine`: `ReviewScheduler` (Leitner spaced repetition), `DifficultyDirector` (dynamic difficulty, target 82% success) and `EloRating`, `SessionPlanner` (warm, build, peak, cool arc with interleaved review), `ExerciseFactory`, `PracticeSession`, `XpRules`, `StreakKeeper` (freezes), `BadgeBook`.
 - `src/services`: `AppStore` (single source of truth, localStorage), `Router` (hash), `Feedback` (sound, haptics), `InstallHelper`.
+- `src/speech`: the sound system. `PronunciationGuide` reads transliteration into IPA phonemes and syllables, `Articulator` turns phonemes into timed control tracks (coarticulation, stop closure/burst/aspiration, nasals, trill, pitch), `KlattSynth` is a Klatt 1980 style formant synthesiser written as plain sample DSP. `SpeechEngine` chains them; `AvestanVoice` caches the result as one AudioBuffer on the shared `AudioHub` context. `npm run speech` writes WAV previews.
 - `src/ui`: class components; `View` base class subscribes to the store.
 
 ## Brand: Dawn Liturgy
