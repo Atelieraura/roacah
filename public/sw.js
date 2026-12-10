@@ -1,5 +1,5 @@
 /* Raocah service worker: offline app shell with safe updates. Bump VERSION when the strategy changes. */
-const VERSION = "raocah-v3";
+const VERSION = "raocah-v4";
 const SCOPE = self.registration.scope;
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll([SCOPE, SCOPE + "index.html", SCOPE + "manifest.webmanifest", SCOPE + "favicon.svg"])).then(() => self.skipWaiting()));
