@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "verify": "node --experimental-transform-types scripts/verify-content.ts",
-    "icons": "python3 scripts/make-icons.py"
+    "icons": "python3 scripts/make-icons.py",
+    "speech": "node --experimental-transform-types scripts/render-speech.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.2.5",

@@ -103,7 +103,12 @@ h2 { font-size: 1.15rem; } h3 { font-size: 1rem; margin-bottom: 8px; }
 .opt { min-height: 64px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--card); display: flex; align-items: center; justify-content: center; text-align: center; transition: transform .12s var(--ease), border-color .2s; }
 .opt:active:not(:disabled) { transform: scale(0.97); } .opt.sel { border-color: var(--diamond-deep); background: rgba(148, 188, 216, 0.25); }
 .opt.right { border-color: var(--ok); background: var(--ok-bg); } .opt.miss { border-color: var(--bad); background: var(--bad-bg); } .opt.dim { opacity: 0.45; } .opt.gone { opacity: 0.2; } .opt.shake { animation: shake .35s; }
-.match { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .match .col { display: flex; flex-direction: column; gap: 10px; }
+/* Both columns share one grid, so row n of the script column and row n of the meaning column always have the same height. */
+.match { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 5), minmax(84px, 1fr)); gap: 10px 12px; align-items: stretch; }
+.match .col { display: contents; }
+.match .opt { width: 100%; height: 100%; min-height: 84px; padding: 8px 12px; overflow: hidden; }
+.match .opt .av.big { font-size: 2.1rem; line-height: 1.35; }
+.match .opt .fa, .match .opt .tr { line-height: 1.5; text-wrap: balance; }
 .field { width: 100%; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: rgba(255, 255, 255, 0.7); font-size: 1.2rem; font-family: "Noto Serif", Georgia, serif; }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; } .key { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--card); font-family: "Noto Serif", Georgia, serif; font-size: 1.05rem; } .key.wide { min-width: 64px; }
 .blank { display: inline-block; min-width: 3.2ch; margin-inline-start: 2px; border-bottom: 2px solid var(--diamond-deep); color: var(--diamond-ink); text-align: center; }

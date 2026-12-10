@@ -6,6 +6,7 @@ import { LEVELS, type LevelId, type Note } from "../core/types.ts";
 import { BadgeBook } from "../engine/Badges.ts";
 import { DAILY_GOALS } from "../engine/Rewards.ts";
 import { AvestanScript } from "../core/Script.ts";
+import { PronunciationGuide } from "../speech/Phonology.ts";
 import { Hud, Icon, Logo, Mix, Ring, Speak, Text, View, install, router, store } from "./kit.tsx";
 
 function NoteBlock({ note }: { note: Note }): ReactNode {
@@ -142,7 +143,7 @@ export class Atlas extends View<object, { pick: number }> {
     const p = this.state.pick, l = ALPHABET[p];
     return (
       <>
-        {l && <div className="card intro"><Text face="script" text={l.glyph} big /><Text face="tr" text={l.t} big /><Speak text={l.t} letter /><p className="meaning"><Mix text={l.fa} /></p><bdi dir="ltr" className="lat code hint">{"U+" + (0x10b00 + p).toString(16).toUpperCase()}</bdi></div>}
+        {l && <div className="card intro"><Text face="script" text={l.glyph} big /><Text face="tr" text={l.t} big /><Speak text={l.t} letter /><bdi dir="ltr" className="lat code hint">{PronunciationGuide.letter(l.t).ipa}</bdi><p className="meaning"><Mix text={l.fa} /></p><bdi dir="ltr" className="lat code hint">{"U+" + (0x10b00 + p).toString(16).toUpperCase()}</bdi></div>}
         <div className="letters">{ALPHABET.map((x, i) => <button key={i} className={"letter" + (i === p ? " on" : "") + (x.rare ? " rare" : "")} onClick={() => this.setState({ pick: i })} aria-label={x.t}><span className="av" dir="rtl">{x.glyph}</span><span className="tr small" dir="ltr">{x.t}</span></button>)}</div>
         <p className="hint">نویسه‌های کم‌رنگ‌تر نادرند و بیشتر در دست‌نویس‌ها دیده می‌شوند. خط اوستایی از راست به چپ خوانده می‌شود.</p>
       </>

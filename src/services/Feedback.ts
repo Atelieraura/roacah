@@ -1,3 +1,4 @@
+import { audioHub } from "./AudioHub.ts";
 import { iosFallbackTick, isIOS } from "./IosHaptics.ts";
 
 type Tone = { f: number; t: number; d: number; g?: number };
@@ -6,18 +7,7 @@ type Tone = { f: number; t: number; d: number; g?: number };
 export class Feedback {
   soundOn = true;
   hapticsOn = true;
-  private ctx: AudioContext | null = null;
-
-  private context(): AudioContext | null {
-    if (!this.soundOn) return null;
-    try {
-      const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!C) return null;
-      this.ctx ??= new C();
-      if (this.ctx.state === "suspended") void this.ctx.resume();
-      return this.ctx;
-    } catch { return null; }
-  }
+  private context(): AudioContext | null { return this.soundOn ? audioHub.get() : null; }
   private play(tones: Tone[]): void {
     const ctx = this.context();
     if (!ctx) return;
