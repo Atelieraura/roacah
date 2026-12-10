@@ -33,6 +33,15 @@ export function iosFallbackTick(): void {
   fallback.click();
 }
 
+/**
+ * Touch overlays are OFF. A native switch laid over a button owns the finger that lands on it: it competes with the
+ * button for the touch, cannot start a scroll, and when the button is disabled, re-rendered or removed mid-touch (every
+ * answer in a session does this) iOS can leave the gesture stuck, so the close button and the rest of the screen stop
+ * responding. A haptic is not worth a frozen app, so taps keep only the script tick below (iOS 17.4 to 26.4; newer iOS
+ * ignores it and stays silent). Set to true only to experiment on a device.
+ */
+const USE_OVERLAYS = false;
+
 const HOSTS = "button, a[href]";
 const SKIP = "[data-no-hx]";
 /**
@@ -50,6 +59,11 @@ export function mountIosHaptics(): void {
     if (document.documentElement.classList.contains("haptics-off")) return;
     if ((event.target as Element | null)?.closest?.("button, a[href]")) iosFallbackTick();
   });
+  if (!USE_OVERLAYS) {
+    document.querySelectorAll(".hx").forEach((n) => n.remove());
+    document.querySelectorAll(".hx-host").forEach((n) => n.classList.remove("hx-host"));
+    return;
+  }
   let queued = false;
   const decorate = (): void => {
     queued = false;
