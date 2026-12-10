@@ -12,6 +12,7 @@ import { freshSave, migrate, type SaveData } from "../engine/SaveData.ts";
 import { ReviewScheduler, type Mastery } from "../engine/Scheduler.ts";
 import { SessionPlanner } from "../engine/SessionPlanner.ts";
 import { StreakKeeper } from "../engine/Streak.ts";
+import { AvestanVoice } from "./AvestanVoice.ts";
 import { Feedback } from "./Feedback.ts";
 import type { KeyValueStorage } from "./Storage.ts";
 
@@ -30,6 +31,7 @@ export class AppStore {
   private data: SaveData;
   readonly content: Content;
   readonly fx = new Feedback();
+  readonly voice = new AvestanVoice();
 
   constructor(private readonly storage: KeyValueStorage, readonly lib: ContentLibrary = library, private readonly clock = new Clock()) {
     this.content = new Content(lib);
@@ -50,7 +52,10 @@ export class AppStore {
     const s = this.data.settings;
     this.fx.soundOn = s.sound;
     this.fx.hapticsOn = s.haptics;
-    if (typeof document !== "undefined") document.documentElement.dataset.motion = s.reduceMotion ? "reduced" : "full";
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.motion = s.reduceMotion ? "reduced" : "full";
+      document.documentElement.classList.toggle("haptics-off", !s.haptics);
+    }
   }
 
   // ---- read model
