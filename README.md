@@ -20,7 +20,7 @@ npm run dev        # local
 npm run verify     # checks every Avestan string maps to script (Node 22.7+)
 npm test           # vitest
 npm run build
-npm run icons      # regenerate PNG icons (Pillow)
+npm run icons      # regenerate favicon + PNG icons from scripts/logo-path.json (Pillow); scripts/trace-logo.py re-traces scripts/logo-source.png
 ```
 
 ## Architecture (all domain code is class based)
